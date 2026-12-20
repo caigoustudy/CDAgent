@@ -1,7 +1,10 @@
 server:
-  port: ${SERVER_PORT:8080}
+  port: ${JAVA_GATEWAY_PORT:${SERVER_PORT:8080}}
 
 spring:
+  config:
+    # 自动加载仓库根目录的统一 .env 文件（不存在时不报错）
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   application:
     name: cdagent-gateway
   datasource:

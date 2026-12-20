@@ -1,18 +1,25 @@
 """基于 Pydantic Settings 的应用配置。"""
 
 from functools import lru_cache
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# 优先读取仓库根目录统一 .env，兼容 agent-python/.env 局部覆盖
+_ROOT_ENV = Path(__file__).resolve().parents[3] / ".env"
+_LOCAL_ENV = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(str(_ROOT_ENV), str(_LOCAL_ENV)),
         env_file_encoding="utf-8",
         extra="ignore",
     )
 
     app_host: str = "0.0.0.0"
     app_port: int = 8001
+    python_engine_host: str | None = None
+    python_engine_port: int | None = None
     log_level: str = "INFO"
 
     llm_base_url: str = "https://api.deepseek.com/v1"

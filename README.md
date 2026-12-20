@@ -21,32 +21,35 @@
 
 ## 快速启动
 
-### 1. 初始化数据库
+### 1. 配置本地环境变量（统一根目录 `.env`）
+在项目根目录复制模板并填入本机 MySQL/Redis/Milvus 密码与 LLM API Key（`.env` 已被 `.gitignore` 忽略，不会上传仓库）：
+```powershell
+Copy-Item .env.example .env
+```
+Python 引擎与 Java 网关启动时都会**自动读取根目录 `.env`**，无需手动 export 环境变量。
+
+### 2. 初始化数据库
 在本机 MySQL 8 中执行建表脚本：
 ```bash
 mysql -u root -p < docs/sql/init.sql
 ```
 
-### 2. 启动 Python AI 编排引擎（默认端口 `8001`）
+### 3. 启动 Python AI 编排引擎（默认端口 `8001`）
 ```powershell
 cd agent-python
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
-Copy-Item .env.example .env
-# 按需在 .env 中填入 LLM_API_KEY / MILVUS_URI（未填 LLM_API_KEY 时自动启用 Mock 模式）
+pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
-### 3. 启动 Java 业务网关（默认端口 `8080`）
+### 4. 启动 Java 业务网关（默认端口 `8080`）
 ```powershell
 cd backend-java
-# 通过环境变量注入数据库密码，严禁写入代码
-$env:MYSQL_PASSWORD="your_mysql_password"
 .\mvnw.cmd spring-boot:run
 ```
 
-### 4. 启动 Web 前端（默认端口 `5173`）
+### 5. 启动 Web 前端（默认端口 `5173`）
 ```powershell
 cd frontend
 npm.cmd install
