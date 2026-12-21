@@ -6,6 +6,7 @@ import com.cdagent.entity.Conversation;
 import com.cdagent.entity.Message;
 import com.cdagent.mapper.ConversationMapper;
 import com.cdagent.mapper.MessageMapper;
+import com.cdagent.security.SensitiveDataMasker;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -49,7 +50,8 @@ public class ChatProxyService {
         SseEmitter emitter = new SseEmitter(5 * 60 * 1000L);
 
         Long convId = ensureConversation(req);
-        saveUserMessage(convId, req);
+        String safeAttachment = SensitiveDataMasker.mask(req.attachmentText());
+        saveUserMessage(convId, req, safeAttachment);
 
         // 读取最近 6 条历史消息传给 Python 编排引擎
         List<Message> recent = messageMapper.selectList(
@@ -68,7 +70,7 @@ public class ChatProxyService {
         payload.put("conversationId", convId);
         payload.put("message", req.message());
         payload.put("kbIds", req.kbIds() != null ? req.kbIds() : List.of());
-        payload.put("attachmentText", req.attachmentText() != null ? req.attachmentText() : "");
+        payload.put("attachmentText", safeAttachment != null ? safeAttachment : "");
         payload.put("attachmentType", req.attachmentType() != null ? req.attachmentType() : "none");
         payload.put("history", history);
 
@@ -144,13 +146,13 @@ public class ChatProxyService {
         return conv.getId();
     }
 
-    private void saveUserMessage(Long convId, ChatStreamRequest req) {
+    private void saveUserMessage(Long convId, ChatStreamRequest req, String safeAttachment) {
         Message msg = new Message();
         msg.setConversationId(convId);
         msg.setRole("user");
         msg.setContent(req.message());
         msg.setAttachmentType(req.attachmentType());
-        msg.setAttachmentText(req.attachmentText());
+        msg.setAttachmentText(safeAttachment);
         msg.setCreatedAt(LocalDateTime.now());
         messageMapper.insert(msg);
     }

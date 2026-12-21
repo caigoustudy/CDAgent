@@ -1,4 +1,5 @@
 import type { ChatMessageItem, ConversationItem } from '@/types/agent'
+import { authFetch } from '@/utils/auth'
 
 export interface StreamChatPayload {
   conversationId: number | null
@@ -9,13 +10,13 @@ export interface StreamChatPayload {
 }
 
 export async function fetchConversations(): Promise<ConversationItem[]> {
-  const res = await fetch('/api/v1/conversations')
+  const res = await authFetch('/api/v1/conversations')
   const json = await res.json()
   return json.data ?? []
 }
 
 export async function fetchMessages(conversationId: number): Promise<ChatMessageItem[]> {
-  const res = await fetch(`/api/v1/conversations/${conversationId}/messages`)
+  const res = await authFetch(`/api/v1/conversations/${conversationId}/messages`)
   const json = await res.json()
   const rows = json.data ?? []
   return rows.map((row: any) => ({
@@ -29,14 +30,14 @@ export async function fetchMessages(conversationId: number): Promise<ChatMessage
 }
 
 export async function deleteConversationApi(conversationId: number): Promise<void> {
-  await fetch(`/api/v1/conversations/${conversationId}`, { method: 'DELETE' })
+  await authFetch(`/api/v1/conversations/${conversationId}`, { method: 'DELETE' })
 }
 
 export async function streamChat(
   payload: StreamChatPayload,
   onEvent: (eventName: string, data: Record<string, any>) => void
 ): Promise<void> {
-  const response = await fetch('/api/v1/chat/stream', {
+  const response = await authFetch('/api/v1/chat/stream', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -46,7 +47,14 @@ export async function streamChat(
   })
 
   if (!response.ok || !response.body) {
-    throw new Error(`流式请求失败: HTTP ${response.status}`)
+    let errMsg = `流式请求失败: HTTP ${response.status}`
+    try {
+      const errJson = await response.json()
+      if (errJson?.message) errMsg = errJson.message
+    } catch {
+      // ignore non-json error body
+    }
+    throw new Error(errMsg)
   }
 
   const reader = response.body.getReader()

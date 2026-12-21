@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import hmac
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from app.core.config import get_settings
 from app.core.llm import LLMGateway
@@ -60,6 +61,20 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def verify_internal_token(request: Request, call_next):
+    """当配置了 INTERNAL_API_TOKEN 时，强制校验所有 /internal/** 内部调用。"""
+    expected = get_settings().internal_api_token.strip()
+    if expected and request.url.path.startswith("/internal/"):
+        provided = request.headers.get("X-Internal-Token", "").strip()
+        if not hmac.compare_digest(expected, provided):
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Invalid or missing internal API token"},
+            )
+    return await call_next(request)
 
 
 @app.get("/health")

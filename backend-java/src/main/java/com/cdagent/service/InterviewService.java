@@ -59,8 +59,18 @@ public class InterviewService {
     }
 
     public InterviewQuestion generateAndSave(CreateInterviewQuestionRequest req) {
+        String normalizedQuestion = req.question().trim();
+        InterviewQuestion existing = questionMapper.selectOne(
+                new LambdaQueryWrapper<InterviewQuestion>()
+                        .eq(InterviewQuestion::getQuestion, normalizedQuestion)
+                        .last("LIMIT 1"));
+        if (existing != null) {
+            throw new IllegalArgumentException(
+                    "该面试题已收录（ID=" + existing.getId() + "），如需刷新答案请直接点击「重新 AI 生成」");
+        }
+
         Map<String, Object> aiResult = callPythonGenerate(
-                req.question().trim(),
+                normalizedQuestion,
                 req.category(),
                 req.difficulty());
 

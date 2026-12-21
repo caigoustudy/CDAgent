@@ -29,4 +29,12 @@ mybatis-plus:
 
 cdagent:
   python-engine-url: ${PYTHON_ENGINE_URL:http://127.0.0.1:8001}
+  python-timeout-seconds: ${PYTHON_TIMEOUT_SECONDS:120}
+  internal-api-token: ${INTERNAL_API_TOKEN:}
   upload-dir: ${UPLOAD_DIR:../uploads}
+  security:
+    access-password: ${APP_ACCESS_PASSWORD:}
+    token-secret: ${APP_TOKEN_SECRET:}
+    token-ttl-hours: ${APP_TOKEN_TTL_HOURS:168}
+    ai-rate-limit-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:15}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}

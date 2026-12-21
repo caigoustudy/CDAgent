@@ -1,4 +1,5 @@
 import type { InterviewQuestionItem } from '@/types/agent'
+import { authFetch } from '@/utils/auth'
 
 interface ApiEnvelope<T> {
   code: number
@@ -26,7 +27,7 @@ export async function fetchInterviewQuestions(params?: {
   if (params?.masteryStatus) search.set('masteryStatus', params.masteryStatus)
   if (params?.keyword) search.set('keyword', params.keyword)
   const qs = search.toString()
-  const res = await fetch(`/api/v1/interview/questions${qs ? `?${qs}` : ''}`)
+  const res = await authFetch(`/api/v1/interview/questions${qs ? `?${qs}` : ''}`)
   return (await parseResponse<InterviewQuestionItem[]>(res)) ?? []
 }
 
@@ -35,7 +36,7 @@ export async function generateInterviewQuestion(payload: {
   category?: string
   difficulty?: string
 }): Promise<InterviewQuestionItem> {
-  const res = await fetch('/api/v1/interview/questions/generate', {
+  const res = await authFetch('/api/v1/interview/questions/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -44,7 +45,7 @@ export async function generateInterviewQuestion(payload: {
 }
 
 export async function regenerateInterviewQuestion(id: number): Promise<InterviewQuestionItem> {
-  const res = await fetch(`/api/v1/interview/questions/${id}/regenerate`, {
+  const res = await authFetch(`/api/v1/interview/questions/${id}/regenerate`, {
     method: 'POST'
   })
   return parseResponse<InterviewQuestionItem>(res)
@@ -62,7 +63,7 @@ export async function updateInterviewQuestion(
     masteryStatus: string
   }>
 ): Promise<InterviewQuestionItem> {
-  const res = await fetch(`/api/v1/interview/questions/${id}`, {
+  const res = await authFetch(`/api/v1/interview/questions/${id}`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload)
@@ -71,7 +72,7 @@ export async function updateInterviewQuestion(
 }
 
 export async function deleteInterviewQuestion(id: number): Promise<void> {
-  const res = await fetch(`/api/v1/interview/questions/${id}`, {
+  const res = await authFetch(`/api/v1/interview/questions/${id}`, {
     method: 'DELETE'
   })
   await parseResponse<boolean>(res)

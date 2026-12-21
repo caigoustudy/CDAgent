@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { marked } from 'marked'
+import { renderSafeMarkdown } from '@/utils/markdown'
 import { useChatStore } from '@/stores/chat'
 import TracePanel from '@/components/TracePanel.vue'
 
@@ -37,7 +37,7 @@ onMounted(() => {
 })
 
 function renderMarkdown(content: string): string {
-  return marked.parse(content || '', { async: false }) as string
+  return renderSafeMarkdown(content)
 }
 
 function applySample(sample: (typeof quickSamples)[number]) {

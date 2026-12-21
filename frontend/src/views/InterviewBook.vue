@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { marked } from 'marked'
+import { renderSafeMarkdown } from '@/utils/markdown'
 import {
   deleteInterviewQuestion,
   fetchInterviewQuestions,
@@ -83,12 +83,12 @@ const stats = computed(() => {
 
 const renderedDetailedHtml = computed(() => {
   const raw = selectedQuestion.value?.detailedAnalysis || '*暂无详细解析*'
-  return marked.parse(raw, { async: false }) as string
+  return renderSafeMarkdown(raw)
 })
 
 const renderedReciteHtml = computed(() => {
   const raw = selectedQuestion.value?.reciteAnswer || '*暂无背诵版答案*'
-  return marked.parse(raw, { async: false }) as string
+  return renderSafeMarkdown(raw)
 })
 
 function splitTags(tags?: string): string[] {

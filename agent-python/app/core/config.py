@@ -16,10 +16,11 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_host: str = "0.0.0.0"
+    app_host: str = "127.0.0.1"
     app_port: int = 8001
     python_engine_host: str | None = None
     python_engine_port: int | None = None
+    internal_api_token: str = ""
     log_level: str = "INFO"
 
     llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
