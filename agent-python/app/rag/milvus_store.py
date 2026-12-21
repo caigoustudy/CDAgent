@@ -54,6 +54,14 @@ class KnowledgeVectorStore:
                 token=self.settings.milvus_token or None,
                 timeout=3.0,
             )
+            db_name = (self.settings.milvus_db_name or "default").strip()
+            if db_name and db_name != "default":
+                existing_dbs = client.list_databases()
+                if db_name not in existing_dbs:
+                    client.create_database(db_name=db_name)
+                    logger.info("已自动创建 Milvus 数据库: %s", db_name)
+                client.use_database(db_name=db_name)
+
             collection = self.settings.milvus_collection
             if not client.has_collection(collection):
                 schema = client.create_schema(auto_id=False, enable_dynamic_field=True)
@@ -78,7 +86,7 @@ class KnowledgeVectorStore:
                 )
             self._milvus_client = client
             self._backend = "milvus"
-            logger.info("已连接 Milvus: %s / %s", self.settings.milvus_uri, collection)
+            logger.info("已连接 Milvus: %s | db=%s | collection=%s", self.settings.milvus_uri, db_name, collection)
         except Exception as exc:
             if not self.settings.milvus_fallback_in_memory:
                 raise

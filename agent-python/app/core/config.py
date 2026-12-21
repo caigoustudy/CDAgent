@@ -33,6 +33,7 @@ class Settings(BaseSettings):
 
     milvus_uri: str = "http://127.0.0.1:19530"
     milvus_token: str = ""
+    milvus_db_name: str = "default"
     milvus_collection: str = "tech_knowledge_chunks"
     milvus_fallback_in_memory: bool = True
 
