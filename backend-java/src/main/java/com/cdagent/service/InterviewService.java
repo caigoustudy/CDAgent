@@ -103,6 +103,7 @@ public class InterviewService {
                 entity.getCategory(),
                 entity.getDifficulty());
 
+        entity.setQuestion(asString(aiResult.get("question"), entity.getQuestion()));
         entity.setCategory(asString(aiResult.get("category"), entity.getCategory()));
         entity.setDifficulty(asString(aiResult.get("difficulty"), entity.getDifficulty()));
         String regeneratedTags = joinTags(aiResult.get("tags"));

@@ -654,12 +654,12 @@ function replaceInList(updated: InterviewQuestionItem) {
     >
       <div class="space-y-4">
         <div>
-          <label class="mb-1.5 block text-xs font-semibold text-slate-700">面试题目 *</label>
+          <label class="mb-1.5 block text-xs font-semibold text-slate-700">面试题目 / 关键词 *</label>
           <el-input
             v-model="newForm.question"
             type="textarea"
             :rows="3"
-            placeholder="例如：Redis 缓存穿透、缓存击穿、缓存雪崩的区别以及各自的解决方案？"
+            placeholder="支持输入简短关键词或口语化问题（如：mysql 索引失效场景），AI 会自动润色为官方标准面试题"
           />
         </div>
 
@@ -693,7 +693,7 @@ function replaceInList(updated: InterviewQuestionItem) {
         </div>
 
         <p class="rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-500">
-          提交后系统会优先检索本地 Milvus 知识库，再调用大模型同时生成「详细解析版」（含原理、代码示例、易错点与高频追问）和「面试背诵版」（口语化精炼背诵稿）并自动保存至 MySQL。
+          提交后系统会优先检索本地 Milvus 知识库，自动将输入润色为<strong>官方标准面试题</strong>，并同时生成「详细解析版」（含原理、代码示例、易错点与高频追问）和「面试背诵版」（口语化精炼背诵稿）保存至 MySQL。
         </p>
       </div>
 

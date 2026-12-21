@@ -93,6 +93,7 @@ class InterviewGuideService:
         system_prompt = (
             "你是一位资深全栈架构师与一线大厂技术面试官，擅长把技术面试题整理成高质量的《个人面试宝典》。\n"
             "请严格只输出一个合法的 JSON 对象（不要输出 JSON 之外的多余解释），包含以下字段：\n"
+            '- "question": 官方标准面试题（字符串），请将用户输入的口语化/简短/零散问题，润色改写为规范、专业、完整的一线大厂技术面试标准问法（保留原意、突出核心考点，12~60字，不要加序号或「面试题：」前缀）；\n'
             '- "category": 技术分类，只能取 ["java","python","mysql","redis","kafka","nginx","distributed","general"] 之一；\n'
             '- "difficulty": 难度等级，只能取 ["easy","medium","hard"] 之一；\n'
             '- "tags": 3~5 个核心考点关键词字符串数组；\n'
@@ -108,7 +109,7 @@ class InterviewGuideService:
         )
 
         user_prompt = (
-            f"### 面试题目\n{question}\n\n"
+            f"### 用户原始输入题目/关键词\n{question}\n\n"
             f"### 建议分类 / 难度参考\n分类：{inferred_cat}，难度：{inferred_diff}\n\n"
             f"### 个人知识库参考切片\n{rag_context}"
         )
@@ -146,11 +147,12 @@ class InterviewGuideService:
             else [category, "核心原理"]
         )
 
+        official_question = str(parsed.get("question") or "").strip() or question
         detailed = str(parsed.get("detailedAnalysis") or "").strip() or raw_text
         recite = str(parsed.get("reciteAnswer") or "").strip() or "（未生成背诵版，请点击重新生成）"
 
         return InterviewGenerateResponse(
-            question=question,
+            question=official_question,
             category=category,
             difficulty=difficulty,
             tags=tags,
