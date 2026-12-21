@@ -63,7 +63,29 @@ class KnowledgeVectorStore:
                 client.use_database(db_name=db_name)
 
             collection = self.settings.milvus_collection
-            if not client.has_collection(collection):
+            need_create = not client.has_collection(collection)
+            if not need_create:
+                desc = client.describe_collection(collection)
+                emb_field = next((f for f in desc.get("fields", []) if f.get("name") == "embedding"), None)
+                existing_dim = emb_field.get("params", {}).get("dim") if emb_field else None
+                if existing_dim is not None and int(existing_dim) != self.settings.embedding_dim:
+                    stats = client.get_collection_stats(collection)
+                    row_count = int(stats.get("row_count", 0))
+                    if row_count == 0:
+                        logger.warning(
+                            "检测到空 Collection %s 维度 (%s) 与配置 (%s) 不一致，自动重建",
+                            collection,
+                            existing_dim,
+                            self.settings.embedding_dim,
+                        )
+                        client.drop_collection(collection)
+                        need_create = True
+                    else:
+                        raise ValueError(
+                            f"Milvus Collection {collection} 维度为 {existing_dim}，与当前配置 {self.settings.embedding_dim} 不一致且包含 {row_count} 条数据，请手动处理。"
+                        )
+
+            if need_create:
                 schema = client.create_schema(auto_id=False, enable_dynamic_field=True)
                 schema.add_field("chunk_id", DataType.VARCHAR, is_primary=True, max_length=128)
                 schema.add_field("kb_id", DataType.INT64)

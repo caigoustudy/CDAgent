@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_api_key: str = ""
     llm_model: str = "qwen4-max"
+    llm_trust_env: bool = False
 
     embedding_base_url: str = "https://api.openai.com/v1"
     embedding_api_key: str = ""

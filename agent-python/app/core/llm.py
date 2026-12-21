@@ -7,6 +7,7 @@ import hashlib
 import math
 from typing import AsyncIterator
 
+import httpx
 from openai import AsyncOpenAI
 
 from app.core.config import Settings, get_settings
@@ -17,10 +18,15 @@ class LLMGateway:
 
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
+        http_client = httpx.AsyncClient(
+            trust_env=self.settings.llm_trust_env,
+            timeout=60.0,
+        )
         self._chat_client: AsyncOpenAI | None = (
             AsyncOpenAI(
                 api_key=self.settings.llm_api_key,
                 base_url=self.settings.llm_base_url,
+                http_client=http_client,
             )
             if self.settings.llm_api_key
             else None
@@ -29,6 +35,7 @@ class LLMGateway:
             AsyncOpenAI(
                 api_key=self.settings.embedding_api_key,
                 base_url=self.settings.embedding_base_url,
+                http_client=http_client,
             )
             if self.settings.embedding_api_key
             else None
@@ -77,6 +84,7 @@ class LLMGateway:
         resp = await self._embed_client.embeddings.create(
             model=self.settings.embedding_model,
             input=texts,
+            dimensions=self.settings.embedding_dim,
         )
         return [item.embedding for item in resp.data]
 
