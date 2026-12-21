@@ -64,3 +64,21 @@ INSERT IGNORE INTO `t_knowledge_base` (`name`, `domain`, `description`) VALUES
   ('Java 生态与 JVM 排障库', 'java', 'Spring Boot、JVM/GC 调优、Arthas 诊断、Maven 依赖排查'),
   ('Python 生态与异步架构库', 'python', 'FastAPI、asyncio、Celery、依赖环境与性能优化'),
   ('主流中间件诊断与调优库', 'middleware', 'MySQL、Redis、Kafka、RabbitMQ、ES、Nginx 排障与规范');
+
+-- 5. 面试宝典题库表
+CREATE TABLE IF NOT EXISTS `t_interview_question` (
+  `id` BIGINT NOT NULL AUTO_INCREMENT COMMENT '题目ID',
+  `question` VARCHAR(500) NOT NULL COMMENT '面试题目',
+  `category` VARCHAR(32) NOT NULL DEFAULT 'general' COMMENT '技术分类: java / python / mysql / redis / kafka / nginx / distributed / general',
+  `difficulty` VARCHAR(16) NOT NULL DEFAULT 'medium' COMMENT '难度: easy / medium / hard',
+  `tags` VARCHAR(500) DEFAULT '' COMMENT '逗号分隔的核心考点标签',
+  `detailed_analysis` LONGTEXT NOT NULL COMMENT '详细解析版 (Markdown)',
+  `recite_answer` LONGTEXT NOT NULL COMMENT '面试背诵版答案 (Markdown)',
+  `mastery_status` VARCHAR(20) NOT NULL DEFAULT 'TODO' COMMENT '掌握状态: TODO / REVIEWING / MASTERED',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_iq_category` (`category`),
+  KEY `idx_iq_mastery` (`mastery_status`),
+  KEY `idx_iq_updated` (`updated_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='个人面试宝典题库表';

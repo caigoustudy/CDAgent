@@ -13,7 +13,14 @@ from app.core.config import get_settings
 from app.core.llm import LLMGateway
 from app.graph.workflow import AgentWorkflow
 from app.rag.milvus_store import KnowledgeVectorStore
-from app.schemas.events import AgentChatRequest, IngestRequest, IngestResponse
+from app.schemas.events import (
+    AgentChatRequest,
+    IngestRequest,
+    IngestResponse,
+    InterviewGenerateRequest,
+    InterviewGenerateResponse,
+)
+from app.services.interview import InterviewGuideService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -23,6 +30,7 @@ class AppContainer:
     store: KnowledgeVectorStore
     llm: LLMGateway
     workflow: AgentWorkflow
+    interview_service: InterviewGuideService
 
 
 container = AppContainer()
@@ -34,6 +42,7 @@ async def lifespan(_: FastAPI):
     container.llm = LLMGateway(settings)
     container.store = KnowledgeVectorStore(settings, container.llm)
     container.workflow = AgentWorkflow(container.store, container.llm)
+    container.interview_service = InterviewGuideService(container.store, container.llm)
 
     seed_dir = Path(__file__).resolve().parents[2] / "knowledge-seed"
     loaded = await container.store.load_seed_directory(seed_dir)
@@ -95,3 +104,8 @@ async def ingest_document(req: IngestRequest):
 async def delete_document(doc_id: int):
     container.store.delete_document(doc_id)
     return {"deleted": True, "docId": doc_id}
+
+
+@app.post("/internal/interview/generate", response_model=InterviewGenerateResponse)
+async def generate_interview_answer(req: InterviewGenerateRequest):
+    return await container.interview_service.generate(req)

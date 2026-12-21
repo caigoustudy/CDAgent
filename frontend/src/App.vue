@@ -2,8 +2,9 @@
 import { ref } from 'vue'
 import ChatWorkspace from '@/views/ChatWorkspace.vue'
 import KnowledgeManager from '@/views/KnowledgeManager.vue'
+import InterviewBook from '@/views/InterviewBook.vue'
 
-const activeTab = ref<'chat' | 'knowledge'>('chat')
+const activeTab = ref<'chat' | 'knowledge' | 'interview'>('chat')
 </script>
 
 <template>
@@ -38,12 +39,22 @@ const activeTab = ref<'chat' | 'knowledge'>('chat')
         >
           知识库管理
         </button>
+        <button
+          :class="[
+            'rounded-lg px-3.5 py-1.5 text-xs font-medium transition',
+            activeTab === 'interview' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+          ]"
+          @click="activeTab = 'interview'"
+        >
+          面试宝典
+        </button>
       </nav>
     </header>
 
     <div class="flex-1 overflow-hidden">
       <ChatWorkspace v-show="activeTab === 'chat'" />
       <KnowledgeManager v-if="activeTab === 'knowledge'" />
+      <InterviewBook v-if="activeTab === 'interview'" />
     </div>
   </div>
 </template>

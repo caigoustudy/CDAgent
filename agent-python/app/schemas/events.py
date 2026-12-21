@@ -36,6 +36,22 @@ class IngestResponse(BaseModel):
     backend: str
 
 
+class InterviewGenerateRequest(BaseModel):
+    question: str = Field(..., min_length=2, description="面试题目")
+    category: str | None = Field(default=None, description="可选技术分类，留空由 AI 自动识别")
+    difficulty: str | None = Field(default=None, description="可选难度: easy / medium / hard")
+
+
+class InterviewGenerateResponse(BaseModel):
+    question: str
+    category: str
+    difficulty: str
+    tags: list[str]
+    detailedAnalysis: str
+    reciteAnswer: str
+    mode: str
+
+
 def format_sse(event: str, data: dict[str, Any]) -> str:
     """按 text/event-stream 标准序列化单条 SSE 事件。"""
     payload = json.dumps(data, ensure_ascii=False)

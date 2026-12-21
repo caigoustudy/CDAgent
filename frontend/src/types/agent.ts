@@ -37,3 +37,18 @@ export interface KnowledgeDocItem {
   errorMsg?: string | null
   createdAt?: string
 }
+
+export type MasteryStatus = 'TODO' | 'REVIEWING' | 'MASTERED'
+
+export interface InterviewQuestionItem {
+  id: number
+  question: string
+  category: string
+  difficulty: 'easy' | 'medium' | 'hard' | string
+  tags: string
+  detailedAnalysis: string
+  reciteAnswer: string
+  masteryStatus: MasteryStatus | string
+  createdAt?: string
+  updatedAt?: string
+}

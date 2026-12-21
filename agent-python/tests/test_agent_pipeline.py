@@ -11,7 +11,8 @@ from app.graph.nodes import route_domains
 from app.graph.workflow import AgentWorkflow
 from app.rag.chunker import split_markdown_with_code
 from app.rag.milvus_store import KnowledgeVectorStore
-from app.schemas.events import AgentChatRequest
+from app.schemas.events import AgentChatRequest, InterviewGenerateRequest
+from app.services.interview import InterviewGuideService
 from app.tools.config_inspector import inspect_config
 from app.tools.stacktrace import analyze_stacktrace
 
@@ -94,3 +95,24 @@ async def test_workflow_stream_end_to_end_mock():
     assert "rag_retrieved" in names
     assert "token" in names
     assert names[-1] == "done"
+
+
+@pytest.mark.asyncio
+async def test_interview_guide_generate_mock():
+    settings = Settings(
+        llm_api_key="",
+        embedding_api_key="",
+        milvus_uri="http://127.0.0.1:19599",
+        milvus_fallback_in_memory=True,
+    )
+    llm = LLMGateway(settings)
+    store = KnowledgeVectorStore(settings, llm)
+    svc = InterviewGuideService(store, llm)
+    res = await svc.generate(
+        InterviewGenerateRequest(question="Redis 缓存雪崩、穿透、击穿的区别与解决方案？")
+    )
+    assert res.category == "redis"
+    assert res.difficulty == "medium"
+    assert "核心原理" in res.detailedAnalysis
+    assert "面试口述版" in res.reciteAnswer
+    assert res.mode == "mock"
