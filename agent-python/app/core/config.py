@@ -22,9 +22,9 @@ class Settings(BaseSettings):
     python_engine_port: int | None = None
     log_level: str = "INFO"
 
-    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
     llm_api_key: str = ""
-    llm_model: str = "deepseek-chat"
+    llm_model: str = "qwen4-max"
 
     embedding_base_url: str = "https://api.openai.com/v1"
     embedding_api_key: str = ""
